@@ -119,7 +119,7 @@ function render(){
 }
 
 function drawMetro(){const box=$('#metro'),s=box.querySelector('svg'); const W=box.clientWidth; if(!W||!R.length)return;
-  const n=R.length, mx=W<520?46:64, per=W<520?3:Math.max(3,Math.floor((W-2*mx)/124)+1), rows=Math.ceil(n/per), rh=94, H=rows*rh+16;
+  const n=R.length, mx=W<520?46:64, per=W<520?3:Math.max(3,Math.floor((W-2*mx)/136)+1), rows=Math.ceil(n/per), rh=94, H=rows*rh+16;
   if(Math.abs(box.clientHeight-H)>1){box.style.height=H+'px'}
   const step=per>1?(W-2*mx)/(per-1):0;
   const pos=i=>{const r=Math.floor(i/per),j=i%per,c=r%2?per-1-j:j;return {x:mx+c*step,y:26+r*rh,r,c}};
@@ -127,7 +127,7 @@ function drawMetro(){const box=$('#metro'),s=box.querySelector('svg'); const W=b
   for(let i=0;i<n-1;i++){const a=pos(i),b=pos(i+1),c=PH[R[i].p].c;
     const d=a.r===b.r?`M${a.x} ${a.y}L${b.x} ${b.y}`:`M${a.x} ${a.y}C${a.x+(a.r%2?-46:46)} ${a.y},${b.x+(a.r%2?-46:46)} ${b.y},${b.x} ${b.y}`;
     lines+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;}
-  R.forEach((r,i)=>{const p=pos(i),c=PH[r.p].c,lbl=W<520?LBL[r.s].replace('Архитектура ПО','Архитектура'):LBL[r.s];
+  R.forEach((r,i)=>{const p=pos(i),c=PH[r.p].c,lbl=LBL[r.s].replace('Архитектура ПО','Архитектура');
     const tx=p.c===0?p.x-14:p.c===per-1?p.x+14:p.x, an=p.c===0?'start':p.c===per-1?'end':'middle';
     st+=`<a href="#${r.s}"><title>${esc(LBL[r.s])}</title><circle cx="${p.x}" cy="${p.y}" r="12" fill="#0a2540" stroke="${c}" stroke-width="5"/><text x="${tx}" y="${p.y+34}" text-anchor="${an}">${esc(lbl)}</text></a>`;});
   s.innerHTML=lines+st;}
