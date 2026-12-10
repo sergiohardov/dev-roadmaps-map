@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта моих знаний</title>
+<meta name="claude:search" content="Карта знаний разработчика по 25 направлениям со структурой тем по roadmap.sh: HTML, CSS, JavaScript, Git, Node.js, React, React Native, Next.js, TypeScript, API Design, PHP, WordPress, Laravel, MongoDB, SQL, Redis, Cloudflare, Bash, Docker, Claude Code, Design System, архитектура ПО, Frontend, Backend и Full Stack. Выглядит как схема метро на тёмно-синем фоне: этапы — линии, роадмапы — станции, темы — остановки, подтемы — метки рядом. Демонстрационная карта для обзора всех областей знаний.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm overview poster of a large body of knowledge
+   IDEA a transit map: stages are lines, roadmaps are stations, topics are stops on one long route
+   PICTURE serpentine metro line of all 25 roadmaps, then each roadmap as a vertical line with stops and subtopic tags
+   COLOUR deep sea ground, white ink, six line colours (sky, yellow, pink, mint, orange, lilac)
+   TYPE Hanken Grotesk 300 very large + Hanken Grotesk
+   LAYOUT title and totals across the top, metro full width beneath; below, station index on the left and the route on the right; phone stacks */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f50;--bg3:#143a61;--ink:#fff;--mute:#a9c3dd;--line:rgba(143,211,255,.16)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:#8fd3ff}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;max-width:1400px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.tot{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px;justify-content:end}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.tot{justify-content:start}}
+.tot b{display:block;font-size:30px;font-weight:600;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot span{color:var(--mute);font-size:14px}
+#metro{position:relative;max-width:1400px;margin:22px auto 0;height:300px}
+#metro svg{position:absolute;inset:0;width:100%;height:100%}
+#metro text{font-size:13px;fill:#fff;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#metro a:hover text,#metro a:focus text{fill:#ffd166}
+.legend{max-width:1400px;margin:8px auto 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:18px;height:5px;border-radius:3px;background:var(--c);margin-right:7px;vertical-align:middle}
+.note{max-width:1400px;margin:10px auto 0;font-size:13px;color:var(--mute)}
+#load{padding:40px 0;color:var(--mute)}
+</style>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Карта моих знаний: 25&nbsp;направлений</h1>
+      <p class="lede">От HTML до Full Stack одной линией: этапы, роадмапы, темы и подтемы.</p>
+    </div>
+    <div class="tot" id="tot"><div><b>25</b><span>роадмапов</span></div><div><b>…</b><span>тем</span></div><div><b>…</b><span>подтем</span></div></div>
+  </div>
+  <div id="metro" aria-label="Схема маршрута по роадмапам"><svg></svg></div>
+  <div class="legend" id="legend"></div>
+  <p class="note">Структура тем по <a href="https://roadmap.sh">roadmap.sh</a>.</p>
+  <p id="load">Загружаю карту…</p>
+</header>
+
+<style>
+.wrap{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px;padding:8px max(4vw,16px) 80px}
+.toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:14px;padding-right:6px}
+.toc a{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;color:#fff;text-decoration:none;padding:5px 6px;border-radius:8px}
+.toc a:hover{background:var(--bg2)}
+.toc a i{width:12px;height:12px;border-radius:50%;border:3px solid var(--c);justify-self:center}
+.toc h3{font-size:13px;font-weight:600;color:var(--mute);margin:14px 6px 4px}
+.toc h3:first-child{margin-top:0}
+.phase{margin:40px 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-top:6px solid var(--c);padding-top:14px}
+.phase:first-child{margin-top:0}
+.phase b{font-size:28px;font-weight:300;letter-spacing:-.01em}
+.phase span{color:var(--mute);font-size:14px}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+.rm{--c:#8fd3ff;margin-top:22px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.rh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px 16px}
+.no{width:40px;height:40px;border-radius:50%;border:5px solid var(--c);display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--bg)}
+.rh h2{margin:0;font-size:24px;font-weight:600;line-height:1.15}
+.meta{margin:2px 0 0;color:var(--mute);font-size:14px}
+.ext{font-size:14px;white-space:nowrap}
+.tl{list-style:none;margin:0;padding:4px 16px 18px}
+.tr{display:grid;grid-template-columns:30px minmax(0,260px) minmax(0,1fr);gap:4px 14px;position:relative;padding:6px 0}
+.tr::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:6px;background:var(--c)}
+.tr:first-child::before{top:22px}.tr:last-child::before{bottom:calc(100% - 22px)}
+.dot{position:relative;z-index:1;width:20px;height:20px;margin:10px 0 0 5px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
+.t{min-height:44px;padding:9px 12px;border-radius:9px;background:rgba(255,255,255,.1);font-weight:600;align-self:start}
+.subs{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.gp{display:flex;flex-wrap:wrap;gap:6px}
+.gh{flex-basis:100%;font-size:13px;color:var(--mute);margin-top:4px}
+.c{padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.07);font-size:14px}
+@media(max-width:760px){.ext{display:none}.rh{grid-template-columns:auto minmax(0,1fr)}.tr{grid-template-columns:30px minmax(0,1fr)}.subs{grid-column:2}}
+</style>
+<div class="wrap" id="wrap" hidden>
+  <nav class="toc" id="toc" aria-label="Роадмапы"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={web:'#8fd3ff',js:'#ffd166',back:'#ff5c8a',data:'#6ee7b7',ops:'#ff9f5a',arch:'#b9a6ff'};
+const LBL={html:'HTML',css:'CSS',javascript:'JavaScript','git-github':'Git и GitHub',nodejs:'Node.js',react:'React','react-native':'React Native',nextjs:'Next.js',typescript:'TypeScript','api-design':'API Design',php:'PHP',wordpress:'WordPress',laravel:'Laravel',mongodb:'MongoDB',sql:'SQL',redis:'Redis',cloudflare:'Cloudflare','shell-bash':'Shell / Bash',docker:'Docker','claude-code':'Claude Code','design-system':'Design System','software-design-architecture':'Архитектура ПО',frontend:'Frontend',backend:'Backend','full-stack':'Full Stack'};
+let R=[], PH={};
+
+function render(){
+  let tt=0, ts=0, toc='', main='', lastP='';
+  R.forEach((r,ri)=>{const p=PH[r.p];
+    const nt=r.topics.length, ns=r.topics.reduce((a,t)=>a+t.g.reduce((b,g)=>b+g[1].length,0),0); tt+=nt; ts+=ns;
+    if(r.p!==lastP){lastP=r.p;
+      toc+=`<h3>${esc(p.name)}</h3>`;
+      main+=`<div class="phase" style="--c:${p.c}"><b>Этап ${p.k+1}. ${esc(p.name)}</b><span>${p.list.map(s=>esc(LBL[s])).join(' → ')}</span></div>`;}
+    toc+=`<a href="#${r.s}" style="--c:${p.c}"><i></i><span>${esc(LBL[r.s])}</span></a>`;
+    main+=`<section class="rm" id="${r.s}" style="--c:${p.c}"><header class="rh"><span class="no">${ri+1}</span><div><h2>${esc(LBL[r.s])}</h2><p class="meta">${esc(r.t)} · ${nt} тем · ${ns} подтем</p></div><a class="ext" href="https://roadmap.sh/${r.s}" target="_blank" rel="noopener">roadmap.sh ↗</a></header><ol class="tl">`+
+      r.topics.map(t=>`<li class="tr"><span class="dot"></span><div class="t">${esc(t.t)}</div><div class="subs">${t.g.map(g=>`<div class="gp">${g[0]?`<span class="gh">${esc(g[0])}</span>`:''}${g[1].map(n=>`<span class="c">${esc(n.t)}</span>`).join('')}</div>`).join('')}</div></li>`).join('')+
+      `</ol></section>`;});
+  const tb=$('#tot').querySelectorAll('b'); tb[1].textContent=tt; tb[2].textContent=ts;
+  $('#legend').innerHTML=Object.values(PH).map(p=>`<span style="--c:${p.c}">${esc(p.name)}</span>`).join('');
+  $('#toc').innerHTML=toc; $('#main').innerHTML=main;
+  const ro=new ResizeObserver(drawMetro); ro.observe($('#metro'));
+}
+
+function drawMetro(){const box=$('#metro'),s=box.querySelector('svg'); const W=box.clientWidth; if(!W||!R.length)return;
+  const n=R.length, mx=W<520?46:64, per=W<520?3:Math.max(3,Math.floor((W-2*mx)/124)+1), rows=Math.ceil(n/per), rh=94, H=rows*rh+16;
+  if(Math.abs(box.clientHeight-H)>1){box.style.height=H+'px'}
+  const step=per>1?(W-2*mx)/(per-1):0;
+  const pos=i=>{const r=Math.floor(i/per),j=i%per,c=r%2?per-1-j:j;return {x:mx+c*step,y:26+r*rh,r,c}};
+  let lines='',st='';
+  for(let i=0;i<n-1;i++){const a=pos(i),b=pos(i+1),c=PH[R[i].p].c;
+    const d=a.r===b.r?`M${a.x} ${a.y}L${b.x} ${b.y}`:`M${a.x} ${a.y}C${a.x+(a.r%2?-46:46)} ${a.y},${b.x+(a.r%2?-46:46)} ${b.y},${b.x} ${b.y}`;
+    lines+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;}
+  R.forEach((r,i)=>{const p=pos(i),c=PH[r.p].c,lbl=W<520?LBL[r.s].replace('Архитектура ПО','Архитектура'):LBL[r.s];
+    const tx=p.c===0?p.x-14:p.c===per-1?p.x+14:p.x, an=p.c===0?'start':p.c===per-1?'end':'middle';
+    st+=`<a href="#${r.s}"><title>${esc(LBL[r.s])}</title><circle cx="${p.x}" cy="${p.y}" r="12" fill="#0a2540" stroke="${c}" stroke-width="5"/><text x="${tx}" y="${p.y+34}" text-anchor="${an}">${esc(lbl)}</text></a>`;});
+  s.innerHTML=lines+st;}
+
+fetch('data.json').then(r=>r.json()).then(D=>{
+  D.phases.forEach(([id,name,list],k)=>PH[id]={id,name,list,k,c:COL[id]});
+  R=D.roadmaps; render(); $('#load').remove(); $('#wrap').hidden=false;
+  if(location.hash){const el=document.getElementById(location.hash.slice(1)); if(el) el.scrollIntoView();}
+}).catch(err=>{$('#load').textContent='Не получилось загрузить данные карты: '+err.message});
+}
+</script>
+</body>
+</html>
